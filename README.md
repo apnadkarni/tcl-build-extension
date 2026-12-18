@@ -1,7 +1,4 @@
-# tcl-build-extension v2
-
-*Note: tcl-build-extension v2 is not compatible with version
-[v1](https://github.com/apnadkarni/tcl-build-extension/blob/v1/README.md).*
+# tcl-build-extension v3
 
 This action build a Tcl or Tk extension. It is intended to be used in
 conjunction with the [tcl-setup@v2](https://github.com/apnadkarni/tcl-setup)
