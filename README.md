@@ -1,7 +1,7 @@
-# tcl-build-extension v3
+# tcl-build-extension v4
 
 This action build a Tcl or Tk extension. It is intended to be used in
-conjunction with the [tcl-setup@v2](https://github.com/apnadkarni/tcl-setup)
+conjunction with the [tcl-setup@v4](https://github.com/apnadkarni/tcl-setup)
 action which sets up a Tcl and Tk build environment and
 [Tcl extension workflow templates](https://github.com/apnadkarni/tcl-extension-template#github-action-workflows).
 The action assumes the extension uses the TEA framework to do autoconf
@@ -28,7 +28,7 @@ Example:
 
 ```yaml
 - name: Build extension
-  uses: apnadkarni/tcl-build-extension@v2
+  uses: apnadkarni/tcl-build-extension@v4
   with:
     # The tool chain to use. Only used on Windows. Must be 'vc' for Visual C++
     # or 'msys2' for MingW64. Required on Windows.
