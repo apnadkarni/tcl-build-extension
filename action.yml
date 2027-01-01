@@ -30,7 +30,7 @@ runs:
     # Validation of inputs
 
     - name: Validate toolchain on Windows
-      if: runner.os == 'windows' && (inputs.toolchain == '' || ! contains('vc,msys2', inputs.toolchain))
+      if: runner.os == 'windows' && ! contains(fromJSON('["vc","msys2"]'), inputs.toolchain)
       shell: pwsh
       run: |
         echo "::error::Invalid toolchain value (${{ inputs.toolchain }}) Must be vc or msys2."
@@ -50,7 +50,7 @@ runs:
         nmake /s /f makefile.vc INSTALLDIR=${{ env.TCLGA_INSTALL }} ${{ inputs.make-opts }} realclean
         nmake /s /f makefile.vc INSTALLDIR=${{ env.TCLGA_INSTALL }} ${{ inputs.make-opts }}
 
-    - name: Build on Windows with MingW64 extension
+    - name: Build extension on Windows with msys2
       if: runner.os == 'Windows' && inputs.toolchain == 'msys2'
       shell: msys2 {0}
       run: |
@@ -59,7 +59,10 @@ runs:
         mkdir -p $BUILDDIR
         cd $BUILDDIR
         echo "Current dir is `pwd`"
-        `cygpath -m "$GITHUB_WORKSPACE"`/extension/configure --with-tcl=$TCLGA_INSTALL/lib --with-tclinclude=$TCLGA_INSTALL/include ${{ inputs.config-opts }} || {
+        # configure assumes AMD64 for any 64-bit gcc unless told otherwise
+        ARCH_OPT=""
+        if [ "$MSYSTEM" = "CLANGARM64" ]; then ARCH_OPT="--enable-64bit=arm64"; fi
+        `cygpath -m "$GITHUB_WORKSPACE"`/extension/configure --with-tcl=$TCLGA_INSTALL/lib --with-tclinclude=$TCLGA_INSTALL/include $ARCH_OPT ${{ inputs.config-opts }} || {
            cat config.log
            echo "::error::Configure failed"
            exit 1
@@ -88,10 +91,9 @@ runs:
         ERROR_ON_FAILURES: 1
       working-directory: extension/win
       run: |
-        cd extension\win
         nmake /s /f makefile.vc INSTALLDIR=${{ env.TCLGA_INSTALL }} ${{ inputs.test-opts }} test
 
-    - name: Test on MingW64
+    - name: Test on Windows with msys2
       if: runner.os == 'Windows' && inputs.toolchain == 'msys2' && inputs.run-tests != 'false'
       shell: msys2 {0}
       env:
